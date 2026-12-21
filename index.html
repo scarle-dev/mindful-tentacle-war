@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Let Go: a calm tentacle game</title>
+  <meta name="description" content="A mindful take on tentacle strategy games. Your worries are the nodes, and calm always wins.">
+  <meta name="theme-color" content="#14293a">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='12' fill='%238fd0c4'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="sky" aria-label="Your worries, shown as glowing circles, with calm reaching toward them"></canvas>
+
+  <header id="hud" hidden>
+    <div>
+      <div id="level-name"></div>
+      <div id="remaining"></div>
+    </div>
+    <nav>
+      <button type="button" class="to-menu">Menu</button>
+      <button type="button" id="btn-levels">Levels</button>
+      <button type="button" id="btn-pause">Pause</button>
+      <button type="button" id="btn-sound" aria-pressed="true">Sound on</button>
+    </nav>
+  </header>
+
+  <div id="flash" aria-live="polite" hidden>
+    <div id="flash-words">
+      <div id="flash-title"></div>
+      <div id="flash-line"></div>
+    </div>
+  </div>
+
+  <footer id="guide" hidden>
+    <div id="breath" aria-live="off">Breathe in</div>
+    <div id="message" aria-live="polite"></div>
+  </footer>
+
+  <main>
+    <section class="card" id="screen-intro">
+      <h1>Let Go</h1>
+      <p>The circles are the things weighing on you. A quiet light reaches out to take them, one by one.</p>
+      <p><strong>Calm always wins.</strong> You cannot lose, because losing the fight with your worries is the point.</p>
+      <div class="heading" id="worries-heading">What is on your mind?
+        <span>Here are some common ones. Edit, remove or replace any of them. Each has an optional release message and a strength from 1 to 10: how fast it multiplies. The strongest stays until the last level.</span>
+      </div>
+      <div id="entries" role="group" aria-labelledby="worries-heading"></div>
+      <button type="button" id="btn-add">Add another</button>
+      <label for="audio-url">Your own sound <span>Optional. A direct link to an audio file, such as one ending in .mp3.</span></label>
+      <input type="url" id="audio-url" maxlength="500" placeholder="https://example.com/rain.mp3">
+      <p class="fine">What you type is not saved. It leaves this tab only if you share a link.</p>
+      <p class="fine" id="stats-note" hidden>This site sends anonymous counts to PostHog, without cookies: time on each screen, your approximate location, how many worries you kept, changed, added or removed, their strengths, and whether you used your own sound or a share link. Never the words themselves.</p>
+      <button type="button" class="primary" id="btn-begin">Begin</button>
+      <button type="button" id="btn-choose">Choose a level</button>
+      <button type="button" id="btn-share">Copy share link</button>
+      <p class="fine" id="share-status" aria-live="polite"></p>
+      <input type="text" id="share-link" readonly hidden aria-label="Share link">
+      <p class="fine">Anyone with a share link can read the words and messages in it.</p>
+      <p class="fine">A game for a quiet moment, not a treatment. If things feel too heavy to carry, please talk to someone you trust or a local crisis line.</p>
+    </section>
+
+    <section class="card" id="screen-shared" hidden>
+      <h2>Shared with you</h2>
+      <p>Someone sent these for the circles and their messages. Have a look first.</p>
+      <ul id="shared-words"></ul>
+      <p class="fine" id="shared-sound"></p>
+      <button type="button" class="primary" id="btn-accept">Play with these</button>
+      <button type="button" id="btn-decline">Use my own</button>
+    </section>
+
+    <section class="card" id="screen-levels" hidden>
+      <h2>Ten steps toward stillness</h2>
+      <ol id="level-list"></ol>
+      <button type="button" id="btn-back">Back</button>
+    </section>
+
+    <section class="card" id="screen-level" hidden>
+      <p class="fine" id="card-step"></p>
+      <h2 id="card-name"></h2>
+      <p id="card-line"></p>
+      <ul class="how">
+        <li><b>Numbers are beads.</b> Red worries are yours, blue circles belong to the calm. Both multiply, up to 100, even while sending.</li>
+        <li><b>Do nothing.</b> Watching is a fine way to play.</li>
+        <li><b>Tap a worry</b> (or press space) as you breathe out to soften it.</li>
+        <li><b>Drag from a worry</b> to another worry to feed it, or to a blue circle to take it back. Longer tentacles cost more beads.</li>
+        <li><b>The calm grows.</b> After a while it multiplies faster than you can keep up.</li>
+        <li><b>Swipe across your own tentacle</b> to let go. The beads it cost come back.</li>
+      </ul>
+      <p class="fine" id="card-sound" aria-live="polite"></p>
+      <button type="button" class="primary" id="btn-start">Start</button>
+      <button type="button" class="to-menu">Menu</button>
+    </section>
+
+    <section class="card" id="screen-done" hidden>
+      <p class="fine" id="done-step"></p>
+      <h2 id="done-title">Released</h2>
+      <p id="done-line"></p>
+      <div id="progress"></div>
+      <p id="done-list" class="fine"></p>
+      <button type="button" class="primary" id="btn-next">Next</button>
+      <button type="button" id="btn-again">Stay with this level</button>
+      <button type="button" class="to-menu">Menu</button>
+    </section>
+
+    <section class="card" id="screen-pause" hidden>
+      <h2>Paused</h2>
+      <p>Nothing is waiting on you.</p>
+      <button type="button" class="primary" id="btn-resume">Resume</button>
+      <button type="button" class="to-menu">Menu</button>
+    </section>
+  </main>
+
+  <noscript><p class="card">This game needs JavaScript.</p></noscript>
+
+  <script src="js/levels.js"></script>
+  <script src="js/sim.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/share.js"></script>
+  <script src="js/progress.js"></script>
+  <script src="js/flashes.js"></script>
+  <script src="js/stats.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
